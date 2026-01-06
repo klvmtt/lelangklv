@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lelang Live – Gold Premium FINAL FIX</title>
+
+<style>
+:root{
+  --gold1:#f9d976;
+  --gold2:#c9a24d;
+  --bg:#05060d;
+}
+*{box-sizing:border-box;font-family:system-ui}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#0e1438,#05060d 70%);
+  color:#fff;
+}
+.wrap{max-width:1300px;margin:auto;padding:18px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.card{
+  background:linear-gradient(180deg,#0c1233,#070a1f);
+  border-radius:22px;
+  padding:16px;
+}
+
+/* DISPLAY HADIAH (FIX KIRI SAJA) */
+.product-frame{
+  width:48%;
+  height:220px;
+  border-radius:20px;
+  overflow:hidden;
+  background:#000;
+  border:3px solid transparent;
+  background:
+    linear-gradient(#000,#000) padding-box,
+    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
+  box-shadow:0 0 26px rgba(249,217,118,.7);
+}
+.product-frame img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+/* INPUT */
+label{font-size:12px;color:#b7c2ff}
+input,button{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid rgba(255,215,120,.25);
+  background:#070a1f;
+  color:#fff;
+}
+button{font-weight:800;cursor:pointer}
+.green{background:#22c55e;border:none}
+.red{background:#ef4444;border:none}
+.gold{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#000;border:none}
+
+/* TIMER */
+.timer{
+  font-size:72px;
+  font-weight:900;
+  text-align:center;
+  padding:22px;
+  border-radius:24px;
+  border:3px solid transparent;
+  background:
+    linear-gradient(#070a1f,#070a1f) padding-box,
+    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
+}
+
+/* LEADERBOARD */
+.table-wrap{
+  max-height:280px;
+  overflow-y:auto;
+  margin-top:14px;
+}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+td{
+  background:#070a1f;
+  padding:10px;
+}
+td:first-child{
+  border-radius:12px 0 0 12px;
+  border-left:2px solid var(--gold2);
+}
+td:last-child{
+  border-radius:0 12px 12px 0;
+  text-align:right;
+  border-right:2px solid var(--gold2);
+}
+
+/* MODAL */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.modal{
+  width:760px;
+  background:#070a1f;
+  border-radius:28px;
+  padding:20px;
+  border:4px solid transparent;
+  background:
+    linear-gradient(#070a1f,#070a1f) padding-box,
+    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
+}
+.modal img{
+  width:100%;
+  height:240px;
+  object-fit:contain;
+  border-radius:20px;
+  border:2px solid var(--gold1);
+}
+.big{font-size:36px;font-weight:900}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+<div class="grid">
+
+<!-- LEFT -->
+<div class="card">
+<div class="product-frame" id="prodBox"></div>
+
+<label>Upload Produk</label>
+<input type="file" id="prodImg">
+
+<hr>
+
+<label>ID Bidder</label>
+<input id="bidId">
+
+<label>Nominal</label>
+<input id="bidAmt" placeholder="contoh: 123,000">
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<button class="green" onclick="addBid()">Tambah / Update</button>
+<button class="red" onclick="removeBid()">Hapus ID</button>
+</div>
+</div>
+
+<!-- RIGHT -->
+<div class="card">
+<div class="timer" id="timer">00:00</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<div>
+<label>Menit</label>
+<input id="min">
+</div>
+<div>
+<label>Detik</label>
+<input id="sec">
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<button class="gold" onclick="startTimer()">START</button>
+<button class="red" onclick="stopTimer()">STOP</button>
+</div>
+
+<button style="margin-top:10px" onclick="resetAll()">RESET SEMUA</button>
+
+<div class="table-wrap">
+<table><tbody id="bidTable"></tbody></table>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+<div class="modal">
+<img id="winImg">
+<div class="big" id="winName"></div>
+<div class="big" id="winAmt"></div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+<button class="green" onclick="confirmWinner()">Konfirmasi</button>
+<button class="red" onclick="bidderKabur()">Bidder Kabur</button>
+<button onclick="closeModal()">Tutup</button>
+</div>
+</div>
+</div>
+
+<script>
+let bids=[],timerInt,timeLeft=0;
+
+/* FORMAT KOMA SAAT KETIK */
+bidAmt.oninput=()=>{
+ let raw=bidAmt.value.replace(/,/g,'').replace(/\D/g,'');
+ bidAmt.value=raw.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+}
+bidId.oninput=()=>bidId.value=bidId.value.toUpperCase();
+
+/* UPLOAD PRODUK */
+prodImg.onchange=e=>{
+ const r=new FileReader();
+ r.onload=()=>prodBox.innerHTML=`<img src="${r.result}">`;
+ r.readAsDataURL(e.target.files[0]);
+};
+
+/* BID LOGIC */
+function addBid(){
+ let id=bidId.value;
+ let amt=+bidAmt.value.replace(/,/g,'');
+ if(!id||!amt)return;
+ let b=bids.find(x=>x.id==id);
+ if(b){if(amt>b.amt)b.amt=amt;}
+ else bids.push({id,amt});
+ bids.sort((a,b)=>b.amt-a.amt);
+ render();
+}
+function removeBid(){
+ bids=bids.filter(b=>b.id!=bidId.value);
+ render();
+}
+function render(){
+ bidTable.innerHTML=bids.map(b=>`
+ <tr><td>${b.id}</td><td>Rp ${b.amt.toLocaleString()}</td></tr>`).join('');
+}
+
+/* TIMER */
+function startTimer(){
+ let m=+min.value||0;
+ let s=+sec.value||0;
+ timeLeft=m*60+s;
+ timerInt=setInterval(()=>{
+  timeLeft--;
+  timer.textContent=
+   String(Math.floor(timeLeft/60)).padStart(2,'0')+':'+
+   String(timeLeft%60).padStart(2,'0');
+  if(timeLeft<=0){clearInterval(timerInt);showWinner();}
+ },1000);
+}
+function stopTimer(){clearInterval(timerInt)}
+
+/* WINNER */
+function showWinner(){
+ if(!bids[0])return;
+ winImg.src=prodBox.querySelector('img')?.src||'';
+ winName.textContent=bids[0].id;
+ winAmt.textContent='Rp '+bids[0].amt.toLocaleString();
+ overlay.style.display='flex';
+}
+function bidderKabur(){bids.shift();render();showWinner()}
+function confirmWinner(){resetAll();closeModal()}
+function resetAll(){bids=[];prodBox.innerHTML='';render()}
+function closeModal(){overlay.style.display='none'}
+</script>
+
+</body>
+</html>
