@@ -2,260 +2,301 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Lelang Live – Gold Premium FINAL FIX</title>
+<title>Lelang Final – Layout Presisi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
-:root{
-  --gold1:#f9d976;
-  --gold2:#c9a24d;
-  --bg:#05060d;
-}
-*{box-sizing:border-box;font-family:system-ui}
 body{
   margin:0;
-  background:radial-gradient(circle at top,#0e1438,#05060d 70%);
+  font-family:Arial,Helvetica,sans-serif;
+  background:#0b1220;
   color:#fff;
+  padding:20px;
 }
-.wrap{max-width:1300px;margin:auto;padding:18px}
-.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+
+/* GRID UTAMA */
+.grid{
+  display:grid;
+  grid-template-columns: 320px 520px;
+  gap:14px; /* JARAK DIKECILKAN */
+}
+
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+}
+
 .card{
-  background:linear-gradient(180deg,#0c1233,#070a1f);
-  border-radius:22px;
+  background:#111b2e;
+  border-radius:16px;
   padding:16px;
 }
 
-/* DISPLAY HADIAH (FIX KIRI SAJA) */
-.product-frame{
-  width:48%;
-  height:220px;
-  border-radius:20px;
-  overflow:hidden;
-  background:#000;
-  border:3px solid transparent;
-  background:
-    linear-gradient(#000,#000) padding-box,
-    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
-  box-shadow:0 0 26px rgba(249,217,118,.7);
-}
-.product-frame img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-}
+h2{margin:0 0 10px}
 
-/* INPUT */
-label{font-size:12px;color:#b7c2ff}
 input,button{
   width:100%;
   padding:10px;
-  border-radius:12px;
-  border:1px solid rgba(255,215,120,.25);
-  background:#070a1f;
-  color:#fff;
+  margin-bottom:8px;
+  border-radius:10px;
+  border:none;
 }
-button{font-weight:800;cursor:pointer}
-.green{background:#22c55e;border:none}
-.red{background:#ef4444;border:none}
-.gold{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#000;border:none}
+
+input{background:#0f172a;color:#fff}
+button{font-weight:bold;cursor:pointer}
+
+.start{background:#5dd6c0;color:#000}
+.stop{background:#777}
+.reset{background:#ff5a7a}
+
+img{width:100%;border-radius:12px}
 
 /* TIMER */
+.timer-card{
+  position:relative;
+}
+
+.timer-inputs{
+  display:flex;
+  gap:6px;
+  width:120px;
+}
+
+.timer-inputs input{
+  text-align:center;
+  padding:6px;
+}
+
 .timer{
-  font-size:72px;
+  font-size:84px;
   font-weight:900;
   text-align:center;
-  padding:22px;
-  border-radius:24px;
-  border:3px solid transparent;
-  background:
-    linear-gradient(#070a1f,#070a1f) padding-box,
-    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
+  margin:12px 0;
 }
 
 /* LEADERBOARD */
-.table-wrap{
-  max-height:280px;
-  overflow-y:auto;
-  margin-top:14px;
-}
-table{width:100%;border-collapse:separate;border-spacing:0 8px}
-td{
-  background:#070a1f;
-  padding:10px;
-}
-td:first-child{
-  border-radius:12px 0 0 12px;
-  border-left:2px solid var(--gold2);
-}
-td:last-child{
-  border-radius:0 12px 12px 0;
-  text-align:right;
-  border-right:2px solid var(--gold2);
+.leaderboard{
+  max-height:260px;
+  overflow:auto;
+  border-radius:12px;
 }
 
-/* MODAL */
-.overlay{
-  position:fixed;inset:0;
-  background:rgba(0,0,0,.75);
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px;
+  margin-bottom:6px;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.rank1{background:#f5d76e;color:#000}
+.rank2{background:#d7d7d7;color:#000}
+.rank3{background:#d1a075;color:#000}
+.rank-normal{background:#0f172a;color:#fff}
+
+/* POPUP */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
   display:none;
   align-items:center;
   justify-content:center;
+  z-index:9999;
 }
-.modal{
-  width:760px;
-  background:#070a1f;
-  border-radius:28px;
+
+.popup .box{
+  background:#111b2e;
   padding:20px;
-  border:4px solid transparent;
-  background:
-    linear-gradient(#070a1f,#070a1f) padding-box,
-    linear-gradient(135deg,var(--gold1),var(--gold2)) border-box;
-}
-.modal img{
+  border-radius:16px;
   width:100%;
-  height:240px;
-  object-fit:contain;
-  border-radius:20px;
-  border:2px solid var(--gold1);
+  max-width:400px;
+  text-align:center;
 }
-.big{font-size:36px;font-weight:900}
 </style>
 </head>
 
 <body>
 
-<div class="wrap">
 <div class="grid">
 
-<!-- LEFT -->
-<div class="card">
-<div class="product-frame" id="prodBox"></div>
+  <!-- KIRI ATAS : PRIZE -->
+  <div class="card">
+    <h2>Produk Lelang</h2>
+    <input type="file" id="imgInput">
+    <img id="imgPreview">
+    <div>Bid Tertinggi:</div>
+    <h3 id="topBid">-</h3>
+  </div>
 
-<label>Upload Produk</label>
-<input type="file" id="prodImg">
+  <!-- KANAN ATAS : TIMER -->
+  <div class="card timer-card">
+    <h2>Timer</h2>
 
-<hr>
+    <!-- INPUT MENIT / DETIK -->
+    <div class="timer-inputs">
+      <input type="number" id="min" value="1" min="0">
+      <input type="number" id="sec" value="0" min="0" max="59">
+    </div>
 
-<label>ID Bidder</label>
-<input id="bidId">
+    <!-- DISPLAY TIMER -->
+    <div class="timer" id="timer">00:00</div>
 
-<label>Nominal</label>
-<input id="bidAmt" placeholder="contoh: 123,000">
+    <!-- BUTTON -->
+    <button class="start" onclick="startTimer()">START</button>
+    <button class="stop" onclick="stopTimer()">STOP</button>
+    <button class="reset" onclick="resetAll()">RESET ALL</button>
+  </div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-<button class="green" onclick="addBid()">Tambah / Update</button>
-<button class="red" onclick="removeBid()">Hapus ID</button>
-</div>
-</div>
+  <!-- KIRI BAWAH : BID -->
+  <div class="card">
+    <h2>Bid</h2>
+    <input id="nameInput" placeholder="Nama / ID">
+    <input id="bidInput" placeholder="Nominal">
+    <button class="start" onclick="submitBid()">SUBMIT</button>
+  </div>
 
-<!-- RIGHT -->
-<div class="card">
-<div class="timer" id="timer">00:00</div>
-
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-<div>
-<label>Menit</label>
-<input id="min">
-</div>
-<div>
-<label>Detik</label>
-<input id="sec">
-</div>
-</div>
-
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-<button class="gold" onclick="startTimer()">START</button>
-<button class="red" onclick="stopTimer()">STOP</button>
-</div>
-
-<button style="margin-top:10px" onclick="resetAll()">RESET SEMUA</button>
-
-<div class="table-wrap">
-<table><tbody id="bidTable"></tbody></table>
-</div>
-</div>
+  <!-- KANAN BAWAH : LEADERBOARD -->
+  <div class="card">
+    <h2>Leaderboard</h2>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
 
 </div>
-</div>
 
-<!-- MODAL -->
-<div class="overlay" id="overlay">
-<div class="modal">
-<img id="winImg">
-<div class="big" id="winName"></div>
-<div class="big" id="winAmt"></div>
-
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
-<button class="green" onclick="confirmWinner()">Konfirmasi</button>
-<button class="red" onclick="bidderKabur()">Bidder Kabur</button>
-<button onclick="closeModal()">Tutup</button>
-</div>
-</div>
+<!-- POPUP PEMENANG -->
+<div class="popup" id="popup">
+  <div class="box">
+    <h2>🏆 PEMENANG</h2>
+    <img id="winImg">
+    <h3 id="winName"></h3>
+    <h3 id="winBid"></h3>
+    <button class="start" onclick="closePopup()">KONFIRMASI</button>
+    <button class="reset" onclick="bidNRun()">BID N RUN</button>
+  </div>
 </div>
 
 <script>
-let bids=[],timerInt,timeLeft=0;
+let bids = {};
+let timerInterval = null;
+let remaining = 0;
 
-/* FORMAT KOMA SAAT KETIK */
-bidAmt.oninput=()=>{
- let raw=bidAmt.value.replace(/,/g,'').replace(/\D/g,'');
- bidAmt.value=raw.replace(/\B(?=(\d{3})+(?!\d))/g,",");
-}
-bidId.oninput=()=>bidId.value=bidId.value.toUpperCase();
+const rupiah = n => "Rp " + n.toLocaleString("id-ID");
 
-/* UPLOAD PRODUK */
-prodImg.onchange=e=>{
- const r=new FileReader();
- r.onload=()=>prodBox.innerHTML=`<img src="${r.result}">`;
- r.readAsDataURL(e.target.files[0]);
+/* INPUT FORMAT */
+bidInput.addEventListener("input", () => {
+  bidInput.value = bidInput.value
+    .replace(/\D/g,'')
+    .replace(/\B(?=(\d{3})+(?!\d))/g,".");
+});
+
+/* IMAGE */
+imgInput.onchange = e => {
+  const r = new FileReader();
+  r.onload = () => imgPreview.src = r.result;
+  r.readAsDataURL(e.target.files[0]);
 };
-
-/* BID LOGIC */
-function addBid(){
- let id=bidId.value;
- let amt=+bidAmt.value.replace(/,/g,'');
- if(!id||!amt)return;
- let b=bids.find(x=>x.id==id);
- if(b){if(amt>b.amt)b.amt=amt;}
- else bids.push({id,amt});
- bids.sort((a,b)=>b.amt-a.amt);
- render();
-}
-function removeBid(){
- bids=bids.filter(b=>b.id!=bidId.value);
- render();
-}
-function render(){
- bidTable.innerHTML=bids.map(b=>`
- <tr><td>${b.id}</td><td>Rp ${b.amt.toLocaleString()}</td></tr>`).join('');
-}
 
 /* TIMER */
 function startTimer(){
- let m=+min.value||0;
- let s=+sec.value||0;
- timeLeft=m*60+s;
- timerInt=setInterval(()=>{
-  timeLeft--;
-  timer.textContent=
-   String(Math.floor(timeLeft/60)).padStart(2,'0')+':'+
-   String(timeLeft%60).padStart(2,'0');
-  if(timeLeft<=0){clearInterval(timerInt);showWinner();}
- },1000);
+  remaining = (+min.value * 60) + (+sec.value);
+  if (remaining <= 0) return alert("Timer tidak boleh 0");
+
+  clearInterval(timerInterval);
+  updateTimer();
+
+  timerInterval = setInterval(() => {
+    remaining--;
+    updateTimer();
+    if (remaining <= 0){
+      clearInterval(timerInterval);
+      showWinner();
+    }
+  }, 1000);
 }
-function stopTimer(){clearInterval(timerInt)}
+
+function stopTimer(){ clearInterval(timerInterval); }
+
+function updateTimer(){
+  timer.innerText = new Date(remaining * 1000)
+    .toISOString().substring(14,19);
+}
+
+function resetAll(){ location.reload(); }
+
+/* BID */
+function submitBid(){
+  const id = nameInput.value.trim().toUpperCase();
+  const amount = Number(bidInput.value.replace(/\./g,''));
+
+  if (!id || !amount) return alert("Lengkapi data");
+
+  const prev = bids[id] || 0;
+  const top = Math.max(0, ...Object.values(bids));
+
+  if (prev > 0 && amount <= prev)
+    return alert("SILAHKAN BID LEBIH TINGGI DARI BID ANDA SENDIRI");
+
+  if (prev === 0 && amount <= top){
+    const topUser = Object.entries(bids)
+      .sort((a,b)=>b[1]-a[1])[0]?.[0];
+    return alert(`SILAHKAN BID LEBIH TINGGI DARI '${topUser}'`);
+  }
+
+  bids[id] = amount;
+  bidInput.value = "";
+  renderLeaderboard();
+}
+
+/* RENDER */
+function renderLeaderboard(){
+  leaderboard.innerHTML = "";
+  const sorted = Object.entries(bids)
+    .sort((a,b)=>b[1]-a[1]);
+
+  sorted.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className =
+      index === 0 ? "row rank1" :
+      index === 1 ? "row rank2" :
+      index === 2 ? "row rank3" :
+      "row rank-normal";
+
+    row.innerHTML = `
+      <span>#${index+1} ${item[0]}</span>
+      <span>${rupiah(item[1])}</span>
+    `;
+    leaderboard.appendChild(row);
+  });
+
+  topBid.innerText = sorted[0]
+    ? rupiah(sorted[0][1])
+    : "-";
+}
 
 /* WINNER */
 function showWinner(){
- if(!bids[0])return;
- winImg.src=prodBox.querySelector('img')?.src||'';
- winName.textContent=bids[0].id;
- winAmt.textContent='Rp '+bids[0].amt.toLocaleString();
- overlay.style.display='flex';
+  const sorted = Object.entries(bids)
+    .sort((a,b)=>b[1]-a[1]);
+  if (!sorted.length) return;
+
+  popup.style.display = "flex";
+  winImg.src = imgPreview.src;
+  winName.innerText = sorted[0][0];
+  winBid.innerText = rupiah(sorted[0][1]);
 }
-function bidderKabur(){bids.shift();render();showWinner()}
-function confirmWinner(){resetAll();closeModal()}
-function resetAll(){bids=[];prodBox.innerHTML='';render()}
-function closeModal(){overlay.style.display='none'}
+
+function bidNRun(){
+  const sorted = Object.entries(bids)
+    .sort((a,b)=>b[1]-a[1]);
+  delete bids[sorted[0][0]];
+  popup.style.display = "none";
+  renderLeaderboard();
+  showWinner();
+}
+
+function closePopup(){ popup.style.display = "none"; }
 </script>
 
 </body>
